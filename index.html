@@ -3,286 +3,554 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff5ee">
-<title>FOODFLOW | Smart Food Ordering</title>
+<title>FoodFlow | Smart Food Ordering</title>
 
-<link rel="stylesheet" href="./style.css?v=3">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<script src="script.js" defer></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fffaf6;color:#292522}
+button{cursor:pointer;border:0;font:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 3px 15px #00000010}
+.brand{font-size:23px;font-weight:900;color:#292522;text-decoration:none}
+.brand span{background:#f47738;color:white;padding:8px 11px;border-radius:10px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+nav button,.cart-btn{padding:11px 14px;border-radius:9px;background:#fff0e6;color:#a94d21;font-weight:bold}
+nav button.active,.cart-btn{background:#f47738;color:white}
+.cart-btn span{background:white;color:#f47738;border-radius:20px;padding:3px 7px}
+main{max-width:1150px;margin:auto;padding:25px 18px}
+.page{display:none}
+.page.active{display:block}
+.hero{background:linear-gradient(120deg,#fff0e5,#ffddc6);border-radius:25px;padding:55px 7%;display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:20px}
+.hero h1{font-size:clamp(36px,6vw,58px);margin:12px 0}
+.hero h1 span{color:#ed7136}
+.hero p{line-height:1.7;color:#777}
+.hero-art{font-size:110px;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:#d7652d}
+.primary{background:#f47738;color:white;padding:13px 18px;border-radius:10px;font-weight:bold}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
+.food-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.food-card,.panel,.stat,.ds-card,.order-card{background:white;border:1px solid #eee1d8;border-radius:15px;padding:15px}
+.food-emoji{height:105px;background:#fff2e8;border-radius:12px;display:grid;place-items:center;font-size:53px}
+.food-card h3{margin:12px 0 5px}
+.food-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.food-bottom button,.secondary{background:#fff0e6;color:#bd5727;padding:9px 12px;border-radius:8px;font-weight:bold}
+.filters,.search{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}
+input,textarea,select{padding:12px;border:1px solid #e7dcd4;border-radius:9px;min-width:0}
+.filters input,.search input{flex:1}
+.two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:15px}
+.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee}
+.full{width:100%;margin-top:15px}
+.form{max-width:650px;display:grid;gap:14px}
+.form label{display:grid;gap:7px;font-weight:bold}
+.form input,.form textarea,.form select{width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:white;border:1px solid #eee1d8;padding:17px;border-radius:14px;margin:20px 0}
+.order-list{display:grid;gap:12px}
+.order-card{line-height:1.7;overflow-wrap:anywhere}
+.order-card button{background:#fff0e6;color:#b95323;padding:9px 12px;border-radius:8px;margin:5px 5px 0 0}
+.ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:20px}
+.ds-card h2{margin-top:0}
+.ds-card p{font-size:13px;color:#777;line-height:1.6}
+.metric{display:inline-block;background:#fff0e6;padding:9px;border-radius:8px;margin:3px;font-size:12px}
+.nodes{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:14px 3px}
+.node{flex:0 0 auto;min-width:110px;text-align:center;background:#fff2e8;border:1px solid #efbd9d;padding:12px 8px;border-radius:10px;font-size:12px}
+.node b,.node small{display:block}
+.node small{color:#777;margin-top:5px}
+.arrow{font-weight:bold;color:#e56e32}
+.label{font-size:11px;font-weight:bold;color:#d7652d}
+.legend{font-size:12px;color:#666;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #eee}
+th{background:#fff0e6}
+.empty{color:#888;padding:12px}
+footer{text-align:center;padding:30px;color:#888;font-size:13px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,100px);background:#222;color:white;padding:13px 18px;border-radius:10px;z-index:20;transition:.25s}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:750px){
+.food-grid{grid-template-columns:repeat(2,1fr)}
+.stats{grid-template-columns:repeat(2,1fr)}
+.ds-grid,.two-col,.hero{grid-template-columns:1fr}
+.hero{text-align:center;padding:35px 20px}
+.hero-art{font-size:75px}
+}
+@media(max-width:450px){
+.topbar{padding:12px}
+nav{width:100%;justify-content:space-between;order:3}
+nav button{padding:9px;font-size:12px}
+.food-grid{gap:9px}
+.food-card{padding:10px}
+.food-emoji{height:85px}
+main{padding:15px 11px}
+.admin-head{align-items:flex-start;flex-direction:column}
+}
+</style>
 </head>
 
 <body>
 
-<header class="navbar">
-<a class="logo" href="#home">🍔 FOOD<span>FLOW</span></a>
+<header class="topbar">
+<a class="brand" href="#" onclick="showPage('home');return false">
+<span>F</span> FoodFlow
+</a>
 
 <nav>
-<a href="#home">Home</a>
-<a href="#menu">Menu</a>
-<a href="#tracking">Track Order</a>
+<button class="active" type="button" data-page="home" onclick="showPage('home')">Home</button>
+<button type="button" data-page="menu" onclick="showPage('menu')">Menu</button>
+<button type="button" data-page="orders" onclick="showPage('orders')">My Orders</button>
+<button type="button" data-page="admin" onclick="showPage('admin')">Admin</button>
 </nav>
 
-<div class="nav-actions">
-<button class="cart-button" onclick="toggleCart()">🛒 Cart <span id="cart-count">0</span></button>
-<button class="admin-button" onclick="openAdmin()">Admin ↗</button>
-</div>
+<button type="button" class="cart-btn" onclick="showPage('cart')">
+Cart <span id="cartCount">0</span>
+</button>
 </header>
 
 <main>
 
-<section class="hero" id="home">
-<div class="hero-content">
-<div class="tag">✨ FRESH FOOD • FAST DELIVERY</div>
-
-<h1>Delicious Food.<br><span>Delivered With Love.</span></h1>
-
-<p>Discover delicious meals, order your favourites and enjoy a smooth food ordering experience.</p>
-
-<div class="hero-buttons">
-<a href="#menu" class="primary-button">Explore Menu →</a>
-<a href="#tracking" class="secondary-button">Track Order</a>
-</div>
-
-<div class="hero-stats">
-<div><h3>20+</h3><p>Food Choices</p></div>
-<div><h3>100%</h3><p>Fresh Food</p></div>
-<div><h3>Fast</h3><p>Order Service</p></div>
-</div>
-</div>
-
-<div class="hero-image">
-<img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=900" alt="Delicious burger">
-<div class="floating-card">⭐ 4.9/5<small>Customer Favourite</small></div>
-</div>
-</section>
-
-<section class="categories">
-<div class="section-heading">
-<div><span class="eyebrow">EXPLORE</span><h2>What are you craving?</h2></div>
-</div>
-
-<div class="category-list">
-<button class="category active" onclick="filterFood('All',this)">🍽️ All</button>
-<button class="category" onclick="filterFood('Pizza',this)">🍕 Pizza</button>
-<button class="category" onclick="filterFood('Burger',this)">🍔 Burgers</button>
-<button class="category" onclick="filterFood('Indian',this)">🍛 Indian</button>
-<button class="category" onclick="filterFood('Dessert',this)">🍰 Desserts</button>
-<button class="category" onclick="filterFood('Drinks',this)">🥤 Drinks</button>
-</div>
-</section>
-
-<section class="menu-section" id="menu">
-<div class="section-heading menu-heading">
+<section id="home" class="page active">
+<div class="hero">
 <div>
-<span class="eyebrow">OUR MENU</span>
-<h2>Explore Delicious Food</h2>
-<p>Handpicked favourites, freshly prepared for you.</p>
+<div class="eyebrow">FRESH • FAST • DELICIOUS</div>
+<h1>Your cravings,<br><span>delivered with love.</span></h1>
+<p>Discover delicious meals and get your favourites delivered to your door.</p>
+<button class="primary" onclick="showPage('menu')">Explore Menu →</button>
 </div>
-
-<input type="search" id="food-search" placeholder="🔍 Search food..." oninput="searchFood()">
+<div class="hero-art">🍕</div>
 </div>
-
-<div class="food-grid" id="food-container"></div>
+<div class="section-head"><h2>Popular Favourites</h2></div>
+<div id="featured" class="food-grid"></div>
 </section>
 
-<section class="tracking-section" id="tracking">
-<span class="eyebrow">ORDER MANAGEMENT</span>
-<h2>Track Your Order</h2>
-<p>Enter your Order ID to check your order status.</p>
+<section id="menu" class="page">
+<h1>Explore Our Menu</h1>
+<p class="eyebrow">MADE FRESH FOR YOU</p>
+<div class="filters">
+<input id="foodSearch" placeholder="Search food...">
+<select id="category">
+<option>All</option><option>Pizza</option><option>Burger</option>
+<option>Biryani</option><option>Indian</option><option>Dessert</option><option>Drinks</option>
+</select>
+</div>
+<div id="menuItems" class="food-grid"></div>
+</section>
 
-<div class="tracking-box">
-<input type="text" id="tracking-id" placeholder="Enter Order ID">
-<button onclick="trackOrder()">Track Order →</button>
+<section id="cart" class="page">
+<h1>Your Shopping Cart 🛒</h1>
+<div class="two-col">
+<div class="panel" id="cartItems"></div>
+<div class="panel">
+<h2>Bill Summary</h2>
+<div class="row"><span>Subtotal</span><b id="subtotal">₹0</b></div>
+<div class="row"><span>Delivery</span><b id="delivery">₹0</b></div>
+<div class="row"><span>Discount</span><b id="discount">₹0</b></div>
+<div class="row"><b>Total</b><b id="total">₹0</b></div>
+<button class="primary full" onclick="checkout()">Proceed to Checkout →</button>
+</div>
+</div>
+</section>
+
+<section id="checkout" class="page">
+<h1>Checkout</h1>
+<form id="checkoutForm" class="panel form">
+<label>Customer Name<input id="customer" required></label>
+<label>Phone Number<input id="phone" required maxlength="10" inputmode="numeric"></label>
+<label>Delivery Address<textarea id="address" required></textarea></label>
+<label>Payment Method<select id="payment"><option>Cash on Delivery</option><option>UPI (Demo)</option></select></label>
+<h3>Amount: <span id="checkoutTotal">₹0</span></h3>
+<button class="primary" type="submit">Place Order</button>
+</form>
+</section>
+
+<section id="orders" class="page">
+<h1>Track Your Orders</h1>
+<div class="panel">
+<div class="search">
+<input id="trackId" placeholder="Enter Order ID">
+<button class="primary" onclick="trackOrder()">Search</button>
+</div>
+<div id="trackResult"></div>
+</div>
+<h2>Recent Orders</h2>
+<div id="customerOrders" class="order-list"></div>
+</section>
+
+<section id="admin" class="page">
+<div class="eyebrow">RESTAURANT MANAGEMENT</div>
+<h1>Admin Dashboard</h1>
+<p>Manage orders and monitor the Queue and Linked List data structures.</p>
+
+<div class="stats">
+<div class="stat">Total Orders<strong id="totalOrders">0</strong></div>
+<div class="stat">Pending<strong id="pendingOrders">0</strong></div>
+<div class="stat">Preparing<strong id="preparingOrders">0</strong></div>
+<div class="stat">Completed<strong id="completedOrders">0</strong></div>
 </div>
 
-<div id="tracking-result" aria-live="polite"></div>
+<div class="admin-head">
+<div>
+<h2>Pending Orders Queue</h2>
+<p class="empty">Orders are processed in FIFO order.</p>
+</div>
+<button class="primary" onclick="processNext()">Process Next Order →</button>
+</div>
+
+<div id="pendingList" class="order-list"></div>
+
+<h2>All Orders</h2>
+<div class="search">
+<input id="adminSearch" placeholder="Search Order ID or customer">
+<button class="secondary" onclick="searchOrders()">Search</button>
+</div>
+<div id="searchResult"></div>
+<div id="allOrders" class="order-list"></div>
+
+<div class="ds-grid">
+
+<div class="ds-card">
+<h2>📥 Queue Data Structure</h2>
+<p><b>FIFO – First In, First Out</b><br>New orders are added at REAR. The first order is removed from FRONT when processed.</p>
+<div id="queueMetrics"></div>
+<div id="queueDiagram"></div>
+<div class="legend">
+<b>ENQUEUE:</b> Add order at REAR.<br>
+<b>DEQUEUE:</b> Remove order from FRONT.<br>
+<b>FRONT:</b> First pending order.<br>
+<b>REAR:</b> Last pending order.
+</div>
+</div>
+
+<div class="ds-card">
+<h2>🔗 Linked List Data Structure</h2>
+<p>Every order is stored as a node. Each node contains DATA and a NEXT link.</p>
+<div id="listMetrics"></div>
+<div id="listDiagram"></div>
+<div class="legend">
+<b>HEAD:</b> First node.<br>
+<b>DATA:</b> Order information and status.<br>
+<b>NEXT:</b> Link to next node.<br>
+<b>NULL:</b> End of Linked List.
+</div>
+</div>
+
+</div>
+
+<div class="ds-card" style="margin-top:16px">
+<h2>DSA Operations and Time Complexity</h2>
+<table>
+<tr><th>Operation</th><th>Data Structure</th><th>Time Complexity</th></tr>
+<tr><td>Enqueue</td><td>Queue</td><td>O(1)</td></tr>
+<tr><td>Dequeue</td><td>Array-based Queue</td><td>O(n)</td></tr>
+<tr><td>Insertion at end</td><td>Linked List</td><td>O(n)</td></tr>
+<tr><td>Search Order ID</td><td>Linked List</td><td>O(n)</td></tr>
+<tr><td>Traversal</td><td>Linked List</td><td>O(n)</td></tr>
+</table>
+</div>
 </section>
 
 </main>
 
-<div class="cart-overlay" id="cart-overlay" onclick="if(event.target===this)toggleCart()">
+<footer>FoodFlow | Smart Food Ordering System | Queue + Linked List</footer>
+<div id="toast" class="toast"></div>
 
-<aside class="cart-panel">
+<script>
+const foods=[
+{id:1,name:"Margherita Pizza",category:"Pizza",price:249,emoji:"🍕"},
+{id:2,name:"Cheese Burger",category:"Burger",price:149,emoji:"🍔"},
+{id:3,name:"Veg Biryani",category:"Biryani",price:180,emoji:"🍛"},
+{id:4,name:"Chicken Biryani",category:"Biryani",price:250,emoji:"🍗"},
+{id:5,name:"Masala Dosa",category:"Indian",price:90,emoji:"🥞"},
+{id:6,name:"Chocolate Cake",category:"Dessert",price:120,emoji:"🍰"},
+{id:7,name:"Ice Cream",category:"Dessert",price:80,emoji:"🍨"},
+{id:8,name:"Cold Coffee",category:"Drinks",price:99,emoji:"🥤"}
+];
 
-<div class="cart-header">
-<h2>Your Cart 🛒</h2>
-<button onclick="toggleCart()">✕</button>
+class Queue{
+constructor(){this.items=[]}
+enqueue(x){this.items.push(x)}
+dequeue(){return this.items.length?this.items.shift():null}
+}
+
+class Node{
+constructor(data){this.data=data;this.next=null}
+}
+
+class LinkedList{
+constructor(){this.head=null}
+insert(data){
+const node=new Node(data);
+if(!this.head){this.head=node;return}
+let current=this.head;
+while(current.next)current=current.next;
+current.next=node;
+}
+search(id){
+let current=this.head;
+while(current){
+if(current.data.id===id)return current.data;
+current=current.next;
+}
+return null;
+}
+traverse(){
+let result=[],current=this.head;
+while(current){result.push(current.data);current=current.next}
+return result;
+}
+}
+
+let cart=[];
+let orders=[];
+let queue=new Queue();
+let list=new LinkedList();
+
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function notify(msg){
+$('toast').textContent=msg;
+$('toast').classList.add('show');
+setTimeout(()=>$('toast').classList.remove('show'),2300);
+}
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+if(id==='admin')refreshAdmin();
+if(id==='cart')renderCart();
+if(id==='orders')renderCustomerOrders();
+window.scrollTo(0,0);
+}
+
+function renderFoods(){
+const term=($('foodSearch').value||'').toLowerCase();
+const cat=$('category').value;
+const filtered=foods.filter(f=>(cat==='All'||f.category===cat)&&f.name.toLowerCase().includes(term));
+const card=f=>`<div class="food-card">
+<div class="food-emoji">${f.emoji}</div>
+<small class="eyebrow">${f.category}</small>
+<h3>${f.name}</h3>
+<div class="food-bottom"><b>${money(f.price)}</b><button onclick="addCart(${f.id})">+ Add</button></div>
+</div>`;
+$('menuItems').innerHTML=filtered.map(card).join('')||'<p class="empty">No food found.</p>';
+$('featured').innerHTML=foods.slice(0,4).map(card).join('');
+}
+
+function addCart(id){
+const f=foods.find(x=>x.id===id);
+const found=cart.find(x=>x.id===id);
+if(found)found.qty++;
+else cart.push({...f,qty:1});
+renderCart();
+save();
+notify('Added to cart!');
+}
+
+function changeQty(id,n){
+const item=cart.find(x=>x.id===id);
+if(item)item.qty+=n;
+cart=cart.filter(x=>x.qty>0);
+renderCart();save();
+}
+
+function renderCart(){
+const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+const fee=sub?30:0;
+const disc=sub>=500?50:0;
+$('cartCount').textContent=cart.reduce((s,x)=>s+x.qty,0);
+$('cartItems').innerHTML=cart.length?cart.map(x=>`
+<div class="row">
+<div><b>${x.emoji} ${safe(x.name)}</b><br>${money(x.price)} × ${x.qty}</div>
+<div><button class="secondary" onclick="changeQty(${x.id},-1)">−</button>
+<button class="secondary" onclick="changeQty(${x.id},1)">+</button></div>
+</div>`).join(''):'<p class="empty">Your cart is empty. Visit Menu to add food.</p>';
+$('subtotal').textContent=money(sub);
+$('delivery').textContent=money(fee);
+$('discount').textContent='−'+money(disc);
+$('total').textContent=money(sub+fee-disc);
+$('checkoutTotal').textContent=money(sub+fee-disc);
+}
+
+function checkout(){
+if(!cart.length){notify('Your cart is empty!');return}
+showPage('checkout');
+}
+
+$('checkoutForm').addEventListener('submit',e=>{
+e.preventDefault();
+const phone=$('phone').value.trim();
+if(!/^[6-9]\d{9}$/.test(phone)){notify('Enter a valid 10-digit phone number');return}
+const sub=cart.reduce((s,x)=>s+x.price*x.qty,0);
+const order={
+id:'FF'+Date.now().toString().slice(-8),
+customer:$('customer').value.trim(),
+phone,
+address:$('address').value.trim(),
+items:cart.map(x=>({...x})),
+total:sub+(sub?30:0)-(sub>=500?50:0),
+status:'Pending',
+date:new Date().toLocaleString()
+};
+orders.push(order);
+queue.enqueue(order);
+list.insert(order);
+cart=[];
+save();
+renderCart();
+refreshAdmin();
+$('trackId').value=order.id;
+showPage('orders');
+trackOrder();
+$('checkoutForm').reset();
+notify('Order placed successfully!');
+});
+
+function save(){
+localStorage.setItem('foodflow_orders_v2',JSON.stringify(orders));
+localStorage.setItem('foodflow_cart_v2',JSON.stringify(cart));
+}
+
+function load(){
+try{
+orders=JSON.parse(localStorage.getItem('foodflow_orders_v2')||'[]');
+cart=JSON.parse(localStorage.getItem('foodflow_cart_v2')||'[]');
+if(!Array.isArray(orders))orders=[];
+if(!Array.isArray(cart))cart=[];
+}catch{orders=[];cart=[]}
+queue=new Queue();
+list=new LinkedList();
+orders.forEach(o=>{
+list.insert(o);
+if(o.status==='Pending')queue.enqueue(o);
+});
+}
+
+function processNext(){
+const order=queue.dequeue();
+if(!order){notify('Queue is empty!');return}
+order.status='Preparing';
+save();
+refreshAdmin();
+renderCustomerOrders();
+notify('DEQUEUE: '+order.id+' removed from FRONT');
+}
+
+function cancelOrder(id){
+const order=list.search(id);
+if(!order||order.status!=='Pending'){notify('Only pending orders can be cancelled');return}
+order.status='Cancelled';
+queue.items=queue.items.filter(o=>o.id!==id);
+save();
+refreshAdmin();
+renderCustomerOrders();
+notify('Order cancelled');
+}
+
+function completeOrder(id){
+const order=list.search(id);
+if(!order||order.status!=='Preparing')return;
+order.status='Completed';
+save();
+refreshAdmin();
+renderCustomerOrders();
+notify('Order completed!');
+}
+
+function orderCard(o){
+return `<div class="order-card">
+<b>${safe(o.id)}</b> · ${safe(o.status)}
+<p>Customer: ${safe(o.customer)}</p>
+<p>Items: ${(o.items||[]).map(i=>safe(i.name)+' × '+i.qty).join(', ')}</p>
+<p>Total: ${money(o.total)}</p>
+${o.status==='Pending'?`<button onclick="cancelOrder('${o.id}')">Cancel Order</button>`:''}
+${o.status==='Preparing'?`<button onclick="completeOrder('${o.id}')">Mark Completed</button>`:''}
+</div>`;
+}
+
+function refreshAdmin(){
+const pending=orders.filter(o=>o.status==='Pending');
+$('totalOrders').textContent=orders.length;
+$('pendingOrders').textContent=pending.length;
+$('preparingOrders').textContent=orders.filter(o=>o.status==='Preparing').length;
+$('completedOrders').textContent=orders.filter(o=>o.status==='Completed').length;
+$('pendingList').innerHTML=pending.map(orderCard).join('')||'<p class="empty">No pending orders.</p>';
+$('allOrders').innerHTML=orders.slice().reverse().map(orderCard).join('')||'<p class="empty">No orders yet.</p>';
+renderDiagrams();
+}
+
+function searchOrders(){
+const q=$('adminSearch').value.trim().toLowerCase();
+const found=list.traverse().filter(o=>o.id.toLowerCase().includes(q)||o.customer.toLowerCase().includes(q));
+$('searchResult').innerHTML=found.map(orderCard).join('')||'<p class="empty">No matching orders found.</p>';
+}
+
+function trackOrder(){
+const id=$('trackId').value.trim().toUpperCase();
+const o=list.search(id);
+$('trackResult').innerHTML=o?
+`<div class="order-card"><b>Order Found!</b><p>Order ID: ${safe(o.id)}</p><p>Customer: ${safe(o.customer)}</p><p>Status: <b>${safe(o.status)}</b></p><p>Total: ${money(o.total)}</p></div>`:
+'<p class="empty">Order not found.</p>';
+}
+
+function renderCustomerOrders(){
+$('customerOrders').innerHTML=orders.slice().reverse().map(orderCard).join('')||'<p class="empty">No orders yet.</p>';
+}
+
+function renderDiagrams(){
+
+// QUEUE DIAGRAM
+const q=queue.items;
+$('queueMetrics').innerHTML=`
+<span class="metric">Queue Size: <b>${q.length}</b></span>
+<span class="metric">FRONT: <b>${q.length?safe(q[0].id):'NULL'}</b></span>
+<span class="metric">REAR: <b>${q.length?safe(q[q.length-1].id):'NULL'}</b></span>`;
+
+$('queueDiagram').innerHTML=q.length?`
+<div class="label">FRONT ↓</div>
+<div class="nodes">
+${q.map((o,i)=>`
+<div class="node">
+<b>${safe(o.id)}</b>
+<small>${safe(o.customer)}</small>
+<small>Pending</small>
 </div>
-
-<div id="cart-items"><p>Your cart is empty.</p></div>
-
-<div class="cart-footer">
-<h3>Total: ₹<span id="cart-total">0</span></h3>
-<button onclick="placeOrder()" class="checkout-button">Place Order →</button>
+${i<q.length-1?'<span class="arrow">→</span>':''}
+`).join('')}
 </div>
+<div class="label">REAR ↑</div>
+`:'<p class="empty">FRONT → NULL | Queue is empty | REAR → NULL</p>';
 
-</aside>
+// LINKED LIST DIAGRAM
+const all=list.traverse();
+$('listMetrics').innerHTML=`
+<span class="metric">Total Nodes: <b>${all.length}</b></span>
+<span class="metric">HEAD: <b>${all.length?safe(all[0].id):'NULL'}</b></span>`;
+
+$('listDiagram').innerHTML=all.length?`
+<div class="nodes">
+<span class="label">HEAD →</span>
+${all.map(o=>`
+<div class="node">
+<b>DATA: ${safe(o.id)}</b>
+<small>${safe(o.customer)}</small>
+<small>${safe(o.status)}</small>
+<small>NEXT →</small>
 </div>
-
-<section class="admin-section" id="admin-section">
-
-<div class="admin-heading">
-<div>
-<span class="eyebrow">MANAGEMENT SYSTEM</span>
-<h2>Restaurant Dashboard</h2>
+<span class="arrow">→</span>
+`).join('')}
+<span class="label">NULL</span>
 </div>
-<button onclick="closeAdmin()">✕ Close</button>
-</div>
+`:'<p class="empty">HEAD → NULL (Empty Linked List)</p>';
+}
 
-<div class="admin-stats">
+$('foodSearch').addEventListener('input',renderFoods);
+$('category').addEventListener('change',renderFoods);
 
-<div class="stat-card">
-<span>📦</span>
-<p>Total Orders</p>
-<h2 id="total-orders">0</h2>
-</div>
-
-<div class="stat-card">
-<span>⏳</span>
-<p>Pending Orders</p>
-<h2 id="pending-orders">0</h2>
-</div>
-
-<div class="stat-card">
-<span>👨‍🍳</span>
-<p>Preparing</p>
-<h2 id="preparing-orders">0</h2>
-</div>
-
-<div class="stat-card">
-<span>💰</span>
-<p>Revenue</p>
-<h2>₹<span id="revenue">0</span></h2>
-</div>
-
-</div>
-
-<div class="admin-orders">
-<h3>Order Management</h3>
-
-<div class="admin-search">
-<input type="text" id="admin-search" placeholder="Search Order ID...">
-<button onclick="adminSearchOrder()">Search</button>
-<button class="light-button" onclick="displayOrders()">Show All</button>
-</div>
-
-<div id="admin-order-list"></div>
-
-<button class="process-button" onclick="processNextOrder()">⚡ Process Next Order</button>
-</div>
-
-<!-- QUEUE VISUALIZATION -->
-
-<div class="queue-visual">
-
-<div class="dsa-heading">
-<span class="eyebrow">DATA STRUCTURE 01</span>
-<h2>📥 Queue Visualization</h2>
-<p>First In, First Out (FIFO)</p>
-</div>
-
-<div class="dsa-explanation">
-<h3>How does Queue work?</h3>
-<p>A Queue follows FIFO. The first order placed is the first order processed.</p>
-
-<div class="operation-legend">
-<span>🟢 ENQUEUE – Add new order at REAR</span>
-<span>🔴 DEQUEUE – Remove order from FRONT</span>
-</div>
-</div>
-
-<div class="queue-information">
-<div><small>QUEUE SIZE</small><strong id="queue-size">0</strong></div>
-<div><small>FRONT ORDER</small><strong id="queue-front">Empty</strong></div>
-<div><small>REAR ORDER</small><strong id="queue-rear">Empty</strong></div>
-</div>
-
-<div id="queue-display"></div>
-
-<div class="queue-note">
-<strong>FIFO Principle:</strong>
-The order that enters first leaves first.
-</div>
-
-</div>
-
-<!-- LINKED LIST VISUALIZATION -->
-
-<div class="linked-list-visual">
-
-<div class="dsa-heading">
-<span class="eyebrow">DATA STRUCTURE 02</span>
-<h2>🔗 Linked List Visualization</h2>
-<p>Every order is stored as a connected node.</p>
-</div>
-
-<div class="dsa-explanation">
-<h3>How does Linked List work?</h3>
-<p>Each node contains DATA and a NEXT pointer that connects it to the next node.</p>
-</div>
-
-<div class="node-legend">
-<span><b>HEAD</b> – First node</span>
-<span><b>DATA</b> – Order information</span>
-<span><b>NEXT</b> – Address of next node</span>
-<span><b>NULL</b> – End of the list</span>
-</div>
-
-<div id="linked-list-display"></div>
-
-<div class="queue-note">
-<strong>Important:</strong>
-The Linked List stores all order records, including Pending, Preparing, Completed and Cancelled orders.
-</div>
-
-</div>
-
-<!-- OPERATIONS EXPLANATION -->
-
-<div class="operations-panel">
-
-<span class="eyebrow">DSA OPERATIONS</span>
-<h2>How FoodFlow Uses Data Structures</h2>
-
-<div class="operation-card">
-<h3>1. Enqueue – Place New Order</h3>
-<p>A new order is inserted at the REAR of the Queue.</p>
-</div>
-
-<div class="operation-card">
-<h3>2. Dequeue – Process Next Order</h3>
-<p>The order at the FRONT is removed from the Queue and moved to Preparing status.</p>
-</div>
-
-<div class="operation-card">
-<h3>3. Cancellation</h3>
-<p>A pending order is removed from the Queue when the customer cancels it. Its record remains in the Linked List.</p>
-</div>
-
-<div class="operation-card">
-<h3>4. Searching</h3>
-<p>The Linked List is traversed node by node to find an order using its Order ID.</p>
-</div>
-
-<div class="operation-card">
-<h3>5. Traversal</h3>
-<p>Every node is visited from HEAD until NULL to display all order records.</p>
-</div>
-
-</div>
-
-</section>
-
-<footer>
-<div class="logo">🍔 FOOD<span>FLOW</span></div>
-<p>Smart Online Food Ordering System</p>
-<p class="footer-small">Built using Queue and Linked List | ISE Mini Project</p>
-</footer>
-
-<div id="notification" role="status" aria-live="polite"></div>
+load();
+renderFoods();
+renderCart();
+refreshAdmin();
+</script>
 
 </body>
 </html>
